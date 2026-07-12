@@ -29,6 +29,10 @@
 .theme-lavender { --bg:#F0EDF8;--surface:#F8F5FF;--surface2:#E4DEF5;--accent:#7B68C8;--accent2:#B8AEE8;--text:#1E1B2E;--text2:#4A4470;--text3:#7A74A0;--border:#D8D0F0;--chart1:#7B68C8;--chart2:#B8AEE8;--chart3:#C9748A;--chart4:#5A8A72;--chart5:#E4DEF5; }
 .theme-sage { --bg:#EDF4F0;--surface:#F5FBF7;--surface2:#D8EDE2;--accent:#5A8A72;--accent2:#9AC4B0;--text:#1B2E24;--text2:#3A5A48;--text3:#6A8A78;--border:#C8E0D4;--chart1:#5A8A72;--chart2:#9AC4B0;--chart3:#C9748A;--chart4:#7B68C8;--chart5:#D8EDE2; }
 .theme-midnight { --bg:#1A1025;--surface:#241830;--surface2:#2E2040;--accent:#E8A0BF;--accent2:#C478A0;--text:#F5EEF8;--text2:#C8B8D8;--text3:#9888A8;--border:#3E2858;--chart1:#E8A0BF;--chart2:#C478A0;--chart3:#7B68C8;--chart4:#5A8A72;--chart5:#2E2040; }
+.theme-darkblue { --bg:#0F1826;--surface:#152232;--surface2:#1C2C40;--accent:#6FA8DC;--accent2:#3D6FA8;--text:#EAF2FA;--text2:#B8CCE0;--text3:#7FA0C0;--border:#2A3E58;--chart1:#6FA8DC;--chart2:#3D6FA8;--chart3:#C478A0;--chart4:#5A8A72;--chart5:#1C2C40; }
+.theme-darkpink { --bg:#210E17;--surface:#2C1420;--surface2:#3A1B2A;--accent:#F06292;--accent2:#C24870;--text:#FBEAF0;--text2:#E0B0C4;--text3:#B0809A;--border:#4A2438;--chart1:#F06292;--chart2:#C24870;--chart3:#7B68C8;--chart4:#5A8A72;--chart5:#3A1B2A; }
+.theme-lightblue { --bg:#EAF3FB;--surface:#F5FAFF;--surface2:#D8E8F5;--accent:#4A90D9;--accent2:#8FBFEB;--text:#122840;--text2:#3A5A78;--text3:#6A8AA8;--border:#C8DEF0;--chart1:#4A90D9;--chart2:#8FBFEB;--chart3:#C9748A;--chart4:#5A8A72;--chart5:#D8E8F5; }
+.theme-pinkduo { --bg:#FCE8F0;--surface:#FFF2F8;--surface2:#F8D0E2;--accent:#D6336C;--accent2:#F06292;--text:#3A0E22;--text2:#8A2050;--text3:#B06888;--border:#F0C0D8;--chart1:#D6336C;--chart2:#F06292;--chart3:#7B68C8;--chart4:#5A8A72;--chart5:#F8D0E2; }
 
 * { margin:0; padding:0; box-sizing:border-box; }
 html { font-size: 15px; }
@@ -215,6 +219,18 @@ select.input-field { cursor:pointer; }
 
 /* FOOTER */
 .app-footer { text-align:center;padding:1.5rem;font-size:0.7rem;color:var(--text3);border-top:1px solid var(--border);margin-top:2rem; }
+
+/* MODAL */
+#modalOverlay { display:none;position:fixed;inset:0;background:rgba(20,14,6,0.45);z-index:200;align-items:center;justify-content:center;padding:1rem; }
+#modalOverlay.show { display:flex; }
+.modal-box { background:var(--surface);border-radius:14px;padding:1.3rem;width:100%;max-width:360px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,0.25); }
+.modal-title { font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:1rem; }
+.modal-actions { display:flex;gap:0.6rem;margin-top:1rem; }
+.modal-actions .btn { flex:1;justify-content:center; }
+
+/* BACKUP CARD */
+.backup-row { display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.8rem; }
+.backup-note { font-size:0.75rem;color:var(--text3);margin-top:0.6rem;line-height:1.5; }
 </style>
 </head>
 <body>
@@ -227,6 +243,7 @@ select.input-field { cursor:pointer; }
 </div>
 
 <div id="overlay"></div>
+<div id="modalOverlay"><div class="modal-box" id="modalBox"></div></div>
 
 <div id="app">
 <!-- SIDEBAR -->
@@ -320,6 +337,10 @@ select.input-field { cursor:pointer; }
       <div class="theme-dot" style="background:#7B68C8" data-theme="theme-lavender" title="Lavender"></div>
       <div class="theme-dot" style="background:#5A8A72" data-theme="theme-sage" title="Sage Green"></div>
       <div class="theme-dot" style="background:#E8A0BF" data-theme="theme-midnight" title="Midnight Blush"></div>
+      <div class="theme-dot" style="background:#3D6FA8" data-theme="theme-darkblue" title="Dark Blue"></div>
+      <div class="theme-dot" style="background:#F06292" data-theme="theme-darkpink" title="Dark Pink"></div>
+      <div class="theme-dot" style="background:#4A90D9" data-theme="theme-lightblue" title="Light Blue"></div>
+      <div class="theme-dot" style="background:#D6336C" data-theme="theme-pinkduo" title="Pink Duo"></div>
     </div>
   </div>
 </nav>
@@ -471,6 +492,16 @@ select.input-field { cursor:pointer; }
       <div id="goalsList">
         <div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-title">No goals yet</div><div class="empty-sub">Add your first financial goal</div></div>
       </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📦 Backup & Restore</div>
+      <div style="font-size:0.82rem;color:var(--text2);line-height:1.5">Your data stays private on this device only. Export a backup file to move your data to a new phone, or restore from a previous backup.</div>
+      <div class="backup-row">
+        <button class="btn btn-primary" onclick="exportBackup()">⬇️ Export Backup</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Import Backup</button>
+        <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importBackup(event)" />
+      </div>
+      <div class="backup-note">💡 Tip: after switching phones, open this app, tap "Import Backup," and select the file you exported. No account or login needed.</div>
     </div>
     <div class="app-footer">© CatFav · Catrin Favour · The Ultimate Budget App</div>
   </div>
@@ -973,7 +1004,8 @@ const DB = {
   setArr(k,v){this.set(k,v)}
 };
 
-const fmt=(n)=>'$'+parseFloat(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+let CURRENCY_SYMBOL='$';
+const fmt=(n)=>CURRENCY_SYMBOL+parseFloat(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const uid=()=>Math.random().toString(36).slice(2);
 const CATS=['Housing','Food','Transport','Health','Entertainment','Shopping','Utilities','Subscriptions','Education','Personal Care','Savings','Debt','Other'];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1645,16 +1677,23 @@ function addToSinking(id){
 function delSinking(id){DB.setArr('sinkingFunds',DB.getArr('sinkingFunds').filter(f=>f.id!==id));renderSinkingFunds();}
 
 // ===== SETUP =====
+function applyCurrency(val){
+  CURRENCY_SYMBOL=(val||'USD $').trim().split(' ').pop();
+  const activePage=document.querySelector('.nav-item.active')?.dataset.page;
+  if(activePage)refreshPage(activePage);
+}
 function saveSetup(){
+  const currencyVal=document.getElementById('setup-currency').value;
   DB.set('setup',{
     name:document.getElementById('setup-name').value,
-    currency:document.getElementById('setup-currency').value,
+    currency:currencyVal,
     incomeTarget:document.getElementById('setup-income-target').value,
     savingsTarget:document.getElementById('setup-savings-target').value,
     emergencyTarget:document.getElementById('setup-emergency-target').value,
     debtDate:document.getElementById('setup-debt-date').value
   });
-  alert('Setup saved! ✓');
+  applyCurrency(currencyVal);
+  alert('Setup saved! ✓ Currency updated to '+currencyVal);
 }
 
 // ===== GOALS =====
@@ -1983,6 +2022,8 @@ function updateDashboard(){
 
 // ===== INIT =====
 window.addEventListener('load',()=>{
+  const savedSetupEarly=DB.get('setup');
+  if(savedSetupEarly&&savedSetupEarly.currency)CURRENCY_SYMBOL=savedSetupEarly.currency.trim().split(' ').pop();
   updateDashboard();
   initNospend();
   initSavingsChallenge();
@@ -1990,7 +2031,7 @@ window.addEventListener('load',()=>{
   const savedSetup=DB.get('setup');
   if(savedSetup){
     if(savedSetup.name){document.getElementById('setup-name').value=savedSetup.name;document.getElementById('userName').value=savedSetup.name;document.getElementById('userAvatarBtn').textContent=savedSetup.name.slice(0,2).toUpperCase();}
-    if(savedSetup.currency)document.getElementById('setup-currency').value=savedSetup.currency;
+    if(savedSetup.currency){document.getElementById('setup-currency').value=savedSetup.currency;CURRENCY_SYMBOL=savedSetup.currency.trim().split(' ').pop();}
     if(savedSetup.incomeTarget)document.getElementById('setup-income-target').value=savedSetup.incomeTarget;
     if(savedSetup.savingsTarget)document.getElementById('setup-savings-target').value=savedSetup.savingsTarget;
     if(savedSetup.emergencyTarget){document.getElementById('setup-emergency-target').value=savedSetup.emergencyTarget;document.getElementById('ef-target').value=savedSetup.emergencyTarget;updateEmergency();}
@@ -2010,6 +2051,420 @@ window.addEventListener('load',()=>{
     cal.innerHTML+=`<div style="border:1px solid var(--border);border-radius:6px;padding:0.3rem;text-align:center;font-size:0.75rem;cursor:pointer;background:${isToday?'var(--accent)':'var(--surface2)'};color:${isToday?'white':'var(--text2)'}">${d}</div>`;
   }
 });
+</script>
+
+<script>
+// ================= MODAL FORM SYSTEM =================
+function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+document.getElementById('modalOverlay').addEventListener('click',(e)=>{if(e.target.id==='modalOverlay')closeModal();});
+
+function openForm(title,fields,onSubmit){
+  const box=document.getElementById('modalBox');
+  box.innerHTML=`<div class="modal-title">${title}</div>`+
+    fields.map(f=>{
+      if(f.type==='select'){
+        return `<div class="input-group"><label class="input-label">${f.label}</label>
+          <select class="input-field" id="mf-${f.key}">${f.options.map(o=>`<option value="${o}" ${o===f.default?'selected':''}>${o}</option>`).join('')}</select></div>`;
+      }
+      return `<div class="input-group"><label class="input-label">${f.label}</label>
+        <input class="input-field ${f.type==='number'?'money':''}" id="mf-${f.key}" type="${f.type||'text'}" placeholder="${f.placeholder||''}" value="${f.default!==undefined&&f.default!==null?f.default:''}" ${f.type==='number'?'step="0.01"':''}/></div>`;
+    }).join('')+
+    `<div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" id="modalSubmitBtn">Save</button>
+    </div>`;
+  document.getElementById('modalOverlay').classList.add('show');
+  document.getElementById('modalSubmitBtn').onclick=()=>{
+    const values={};
+    for(const f of fields){
+      const el=document.getElementById('mf-'+f.key);
+      let v=el.value;
+      if(f.type==='number'){
+        v=parseFloat(v);
+        if(f.required!==false && isNaN(v)){el.style.borderColor='var(--negative)';el.focus();return;}
+        if(isNaN(v))v=f.default||0;
+      } else if(f.required!==false && !v){
+        el.style.borderColor='var(--negative)';el.focus();return;
+      }
+      values[f.key]=v;
+    }
+    closeModal();
+    onSubmit(values);
+  };
+  setTimeout(()=>{const first=box.querySelector('.input-field');if(first)first.focus();},50);
+}
+
+const todayISO=()=>new Date().toISOString().slice(0,10);
+
+// ===== INCOME =====
+addIncome=function(){
+  openForm('💰 Add Income',[
+    {key:'source',label:'Income Source',placeholder:'e.g. Salary, Freelance'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'type',label:'Type',type:'select',options:['primary','side'],default:'primary'},
+    {key:'date',label:'Date',type:'date',default:todayISO()}
+  ],(v)=>{
+    const arr=DB.getArr('income');
+    arr.push({id:uid(),source:v.source,amount:v.amount,type:v.type,date:v.date});
+    DB.setArr('income',arr);renderIncome();updateDashboard();
+  });
+};
+
+// ===== BILLS =====
+addBill=function(){
+  openForm('🧾 Add Bill',[
+    {key:'name',label:'Bill Name',placeholder:'e.g. Rent, Electricity'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'due',label:'Due Day of Month',type:'number',default:1},
+    {key:'frequency',label:'Frequency',type:'select',options:['monthly','weekly','annual'],default:'monthly'}
+  ],(v)=>{
+    const arr=DB.getArr('bills');
+    arr.push({id:uid(),name:v.name,amount:v.amount,due:v.due,frequency:v.frequency,paid:false});
+    DB.setArr('bills',arr);renderBills();updateDashboard();
+  });
+};
+
+// ===== SUBSCRIPTIONS =====
+addSubscription=function(){
+  openForm('🔄 Add Subscription',[
+    {key:'name',label:'Service Name',placeholder:'e.g. Netflix'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'billing',label:'Billing Cycle',type:'select',options:['monthly','annual','weekly'],default:'monthly'},
+    {key:'category',label:'Category',type:'select',options:['streaming','software','fitness','other'],default:'other'},
+    {key:'nextDate',label:'Next Billing Date',type:'date',default:todayISO()}
+  ],(v)=>{
+    const arr=DB.getArr('subscriptions');
+    arr.push({id:uid(),name:v.name,amount:v.amount,billing:v.billing,category:v.category,nextDate:v.nextDate,active:true});
+    DB.setArr('subscriptions',arr);renderSubscriptions();
+  });
+};
+
+// ===== DEBT =====
+addDebt=function(){
+  openForm('📉 Add Debt',[
+    {key:'name',label:'Debt Name',placeholder:'e.g. Credit Card'},
+    {key:'total',label:'Original / Total Amount',type:'number'},
+    {key:'remaining',label:'Remaining Balance',type:'number'},
+    {key:'minPayment',label:'Minimum Monthly Payment',type:'number',default:0,required:false},
+    {key:'rate',label:'Interest Rate %',type:'number',default:0,required:false}
+  ],(v)=>{
+    const arr=DB.getArr('debts');
+    arr.push({id:uid(),name:v.name,total:v.total,remaining:v.remaining,minPayment:v.minPayment,rate:v.rate,paid:v.total-v.remaining});
+    DB.setArr('debts',arr);renderDebt();
+  });
+};
+payDebt=function(id){
+  openForm('💵 Make a Payment',[{key:'payment',label:'Payment Amount',type:'number'}],(v)=>{
+    const arr=DB.getArr('debts');const d=arr.find(x=>x.id===id);
+    if(d){d.remaining=Math.max(0,d.remaining-v.payment);d.paid=d.total-d.remaining;}
+    DB.setArr('debts',arr);renderDebt();
+  });
+};
+
+// ===== SAVINGS GOALS =====
+addSavingsGoal=function(){
+  openForm('🐷 Add Savings Goal',[
+    {key:'name',label:'Goal Name',placeholder:'e.g. Emergency Fund'},
+    {key:'target',label:'Target Amount',type:'number'},
+    {key:'saved',label:'Already Saved',type:'number',default:0,required:false},
+    {key:'deadline',label:'Target Date (optional)',type:'date',required:false}
+  ],(v)=>{
+    const arr=DB.getArr('savingsGoals');
+    arr.push({id:uid(),name:v.name,target:v.target,saved:v.saved,deadline:v.deadline||''});
+    DB.setArr('savingsGoals',arr);renderSavings();
+  });
+};
+addToSavings=function(id){
+  openForm('➕ Add to Savings',[{key:'amt',label:'Amount to Add',type:'number'}],(v)=>{
+    const arr=DB.getArr('savingsGoals');const g=arr.find(x=>x.id===id);
+    if(g)g.saved=Math.min(g.target,g.saved+v.amt);
+    DB.setArr('savingsGoals',arr);renderSavings();
+  });
+};
+
+// ===== MONTHLY BUDGET =====
+addBudgetItem=function(){
+  openForm('📊 Add Budget Category',[
+    {key:'cat',label:'Category Name',placeholder:'e.g. Groceries'},
+    {key:'budget',label:'Budgeted Amount',type:'number'}
+  ],(v)=>{
+    const arr=DB.getArr('budgetCategories');
+    arr.push({id:uid(),category:v.cat,budget:v.budget,spent:0});
+    DB.setArr('budgetCategories',arr);renderBudget();
+  });
+};
+addSpend=function(id){
+  openForm('💸 Log Spending',[{key:'amt',label:'Amount Spent',type:'number'}],(v)=>{
+    const arr=DB.getArr('budgetCategories');const c=arr.find(x=>x.id===id);
+    if(c)c.spent+=v.amt;
+    DB.setArr('budgetCategories',arr);renderBudget();updateDashboard();
+  });
+};
+
+// ===== TRANSACTIONS =====
+addTransaction=function(){
+  openForm('📝 Add Transaction',[
+    {key:'desc',label:'Description'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'type',label:'Type',type:'select',options:['expense','income'],default:'expense'},
+    {key:'cat',label:'Category',default:'Other',required:false},
+    {key:'date',label:'Date',type:'date',default:todayISO()}
+  ],(v)=>{
+    const arr=DB.getArr('transactions');
+    arr.unshift({id:uid(),description:v.desc,amount:v.amount,type:v.type,category:v.cat||'Other',date:v.date});
+    DB.setArr('transactions',arr);renderTransactions();updateDashboard();
+  });
+};
+
+// ===== EXPENSES =====
+addExpense=function(){
+  openForm('💸 Add Expense',[
+    {key:'desc',label:'Description'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'cat',label:'Category',type:'select',options:CATS,default:'Other'},
+    {key:'date',label:'Date',type:'date',default:todayISO()}
+  ],(v)=>{
+    const arr=DB.getArr('expenses');
+    arr.unshift({id:uid(),description:v.desc,amount:v.amount,category:v.cat,date:v.date});
+    DB.setArr('expenses',arr);renderExpenses();updateDashboard();
+  });
+};
+
+// ===== GROCERY =====
+addGroceryItem=function(){
+  openForm('🛒 Add Grocery Item',[
+    {key:'item',label:'Item Name'},
+    {key:'amount',label:'Amount',type:'number'},
+    {key:'cat',label:'Category',type:'select',options:['produce','meat','dairy','pantry','other'],default:'other'}
+  ],(v)=>{
+    const arr=DB.getArr('grocery');
+    arr.push({id:uid(),item:v.item,amount:v.amount,category:v.cat,checked:false});
+    DB.setArr('grocery',arr);renderGrocery();
+  });
+};
+
+// ===== NET WORTH =====
+addAsset=function(){
+  openForm('💎 Add Asset',[
+    {key:'name',label:'Asset Name',placeholder:'e.g. Savings, Car'},
+    {key:'val',label:'Value',type:'number'},
+    {key:'cat',label:'Category',type:'select',options:['cash','property','vehicle','investment','other'],default:'other'}
+  ],(v)=>{
+    const arr=DB.getArr('assets');arr.push({id:uid(),name:v.name,value:v.val,category:v.cat});
+    DB.setArr('assets',arr);renderNetWorth();
+  });
+};
+addLiability=function(){
+  openForm('📉 Add Liability',[
+    {key:'name',label:'Liability Name'},
+    {key:'amt',label:'Amount',type:'number'},
+    {key:'cat',label:'Category',type:'select',options:['mortgage','loan','credit card','other'],default:'other'}
+  ],(v)=>{
+    const arr=DB.getArr('liabilities');arr.push({id:uid(),name:v.name,amount:v.amt,category:v.cat});
+    DB.setArr('liabilities',arr);renderNetWorth();
+  });
+};
+
+// ===== INVESTMENTS =====
+addInvestment=function(){
+  openForm('📊 Add Investment',[
+    {key:'name',label:'Investment Name'},
+    {key:'type',label:'Type',type:'select',options:['stocks','crypto','bonds','ETF','other'],default:'stocks'},
+    {key:'invested',label:'Amount Invested',type:'number'},
+    {key:'current',label:'Current Value',type:'number',required:false}
+  ],(v)=>{
+    const arr=DB.getArr('investments');
+    arr.push({id:uid(),name:v.name,type:v.type,invested:v.invested,current:isNaN(v.current)?v.invested:v.current});
+    DB.setArr('investments',arr);renderInvestments();
+  });
+};
+
+// ===== BANK ACCOUNTS =====
+addBankAccount=function(){
+  openForm('🏛️ Add Bank Account',[
+    {key:'name',label:'Account Name',placeholder:'e.g. Chase Checking'},
+    {key:'type',label:'Type',type:'select',options:['checking','savings','investment'],default:'checking'},
+    {key:'bal',label:'Current Balance',type:'number'}
+  ],(v)=>{
+    const arr=DB.getArr('bankAccounts');
+    arr.push({id:uid(),name:v.name,type:v.type,balance:v.bal});
+    DB.setArr('bankAccounts',arr);renderBankAccounts();
+  });
+};
+updateBank=function(id){
+  const arr=DB.getArr('bankAccounts');const a=arr.find(x=>x.id===id);
+  openForm('✏️ Update Balance',[{key:'bal',label:'New Balance',type:'number',default:a.balance}],(v)=>{
+    a.balance=v.bal;DB.setArr('bankAccounts',arr);renderBankAccounts();
+  });
+};
+
+// ===== MULTIPLE INCOME STREAMS =====
+addIncomeStream=function(){
+  openForm('📈 Add Income Stream',[
+    {key:'name',label:'Stream Name'},
+    {key:'amt',label:'Monthly Amount',type:'number'},
+    {key:'type',label:'Type',type:'select',options:['active','passive','side-hustle'],default:'active'}
+  ],(v)=>{
+    const arr=DB.getArr('incomeStreams');
+    arr.push({id:uid(),name:v.name,amount:v.amt,type:v.type,active:true});
+    DB.setArr('incomeStreams',arr);renderMIS();
+  });
+};
+
+// ===== CREDIT CARDS =====
+addCreditCard=function(){
+  openForm('💳 Add Credit Card',[
+    {key:'name',label:'Card Name'},
+    {key:'limit',label:'Credit Limit',type:'number'},
+    {key:'balance',label:'Current Balance',type:'number',default:0,required:false},
+    {key:'rate',label:'APR %',type:'number',default:0,required:false},
+    {key:'due',label:'Payment Due Day',type:'number',default:1}
+  ],(v)=>{
+    const arr=DB.getArr('creditCards');
+    arr.push({id:uid(),name:v.name,limit:v.limit,balance:v.balance,rate:v.rate,due:v.due});
+    DB.setArr('creditCards',arr);renderCreditCards();
+  });
+};
+payCard=function(id){
+  openForm('💵 Make a Payment',[{key:'amt',label:'Payment Amount',type:'number'}],(v)=>{
+    const arr=DB.getArr('creditCards');const c=arr.find(x=>x.id===id);
+    if(c)c.balance=Math.max(0,c.balance-v.amt);
+    DB.setArr('creditCards',arr);renderCreditCards();
+  });
+};
+
+// ===== LOANS =====
+addLoan=function(){
+  openForm('🏦 Add Loan',[
+    {key:'name',label:'Loan Name'},
+    {key:'total',label:'Original Amount',type:'number'},
+    {key:'remaining',label:'Remaining Balance',type:'number'},
+    {key:'rate',label:'Interest Rate %',type:'number',default:0,required:false},
+    {key:'monthly',label:'Monthly Payment',type:'number',default:0,required:false}
+  ],(v)=>{
+    const arr=DB.getArr('loans');
+    arr.push({id:uid(),name:v.name,total:v.total,remaining:isNaN(v.remaining)?v.total:v.remaining,rate:v.rate,monthly:v.monthly});
+    DB.setArr('loans',arr);renderLoans();
+  });
+};
+payLoan=function(id){
+  openForm('💵 Make a Payment',[{key:'amt',label:'Payment Amount',type:'number'}],(v)=>{
+    const arr=DB.getArr('loans');const l=arr.find(x=>x.id===id);
+    if(l)l.remaining=Math.max(0,l.remaining-v.amt);
+    DB.setArr('loans',arr);renderLoans();
+  });
+};
+
+// ===== SINKING FUNDS =====
+addSinkingFund=function(){
+  openForm('🎯 Add Sinking Fund',[
+    {key:'name',label:'Fund Name',placeholder:'e.g. Car Repairs, Holiday'},
+    {key:'target',label:'Target Amount',type:'number'},
+    {key:'saved',label:'Already Saved',type:'number',default:0,required:false},
+    {key:'monthly',label:'Monthly Contribution',type:'number',default:0,required:false}
+  ],(v)=>{
+    const arr=DB.getArr('sinkingFunds');
+    arr.push({id:uid(),name:v.name,target:v.target,saved:v.saved,monthly:v.monthly});
+    DB.setArr('sinkingFunds',arr);renderSinkingFunds();
+  });
+};
+addToSinking=function(id){
+  openForm('➕ Add to Fund',[{key:'amt',label:'Amount to Add',type:'number'}],(v)=>{
+    const arr=DB.getArr('sinkingFunds');const f=arr.find(x=>x.id===id);
+    if(f)f.saved=Math.min(f.target,f.saved+v.amt);
+    DB.setArr('sinkingFunds',arr);renderSinkingFunds();
+  });
+};
+
+// ===== GOALS =====
+addGoal=function(){
+  openForm('🎯 Add Financial Goal',[
+    {key:'name',label:'Goal Name'},
+    {key:'target',label:'Target',placeholder:'e.g. Save $5000'},
+    {key:'by',label:'By When (optional)',type:'date',required:false}
+  ],(v)=>{
+    const arr=DB.getArr('goals');
+    arr.push({id:uid(),name:v.name,target:v.target,by:v.by||'',done:false});
+    DB.setArr('goals',arr);renderGoals();renderGoalsReview();
+  });
+};
+
+// ===== WEEKLY BUDGET =====
+addWeeklyItem=function(){
+  const week=parseInt(document.querySelector('#week-tabs .month-tab.active')?.textContent?.replace('Week ',''))||1;
+  openForm('🗓️ Add Weekly Item',[
+    {key:'desc',label:'Item Description'},
+    {key:'amt',label:'Amount',type:'number'}
+  ],(v)=>{
+    const arr=DB.getArr('weeklyItems');
+    arr.push({id:uid(),description:v.desc,amount:v.amt,week,paid:false});
+    DB.setArr('weeklyItems',arr);renderWeekly(week);
+  });
+};
+
+// ================= EXPORT / IMPORT BACKUP =================
+function exportBackup(){
+  const data={};
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(key.startsWith('catfav_budget_')){
+      try{data[key]=JSON.parse(localStorage.getItem(key));}catch{data[key]=localStorage.getItem(key);}
+    }
+  }
+  const payload={app:'The Ultimate Budget App',exportedAt:new Date().toISOString(),data};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  const name=(DB.get('userName')||'my').toString().replace(/[^a-z0-9]/gi,'-').toLowerCase();
+  a.href=url;a.download=`budget-backup-${name}-${todayISO()}.json`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    try{
+      const payload=JSON.parse(e.target.result);
+      const data=payload.data||payload;
+      let count=0;
+      for(const key in data){
+        if(key.startsWith('catfav_budget_')){
+          localStorage.setItem(key,typeof data[key]==='string'?data[key]:JSON.stringify(data[key]));
+          count++;
+        }
+      }
+      alert(`✓ Backup restored! ${count} data items loaded. The app will now refresh.`);
+      location.reload();
+    }catch(err){
+      alert('⚠️ That file could not be read as a valid backup. Please select the JSON file you exported from this app.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value='';
+}
+
+// ================= PWA INSTALLABILITY =================
+(function(){
+  try{
+    const manifest={
+      name:"The Ultimate Budget App by CatFav",
+      short_name:"Budget App",
+      start_url:".",
+      display:"standalone",
+      background_color:"#FBF7F0",
+      theme_color:"#C4956A",
+      icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23C4956A'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='white'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E",sizes:"100x100",type:"image/svg+xml"}]
+    };
+    const manifestBlob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+    const manifestURL=URL.createObjectURL(manifestBlob);
+    const link=document.createElement('link');
+    link.rel='manifest';link.href=manifestURL;
+    document.head.appendChild(link);
+  }catch(e){}
+})();
 </script>
 </body>
 </html>
